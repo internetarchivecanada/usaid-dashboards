@@ -14,6 +14,6 @@
 </dl>
 <h2>Saved values</h2>
 {% if vals %}<table class="t"><tr><th>Country</th><th class="n">Year</th><th class="n">Value</th><th>Compared with</th><th>Saved</th></tr>
-{% for v in vals %}<tr><td><a href="{{ url_for('country', a3=v.a3) }}">{{ v.cname }}</a></td><td class="n">{{ v.year|int if v.year }}</td><td class="n">{{ v.value|v }}</td><td>{% if v.comparison_value is not none %}{{ v.comparison }} average {{ v.comparison_value|v }}{% endif %}</td><td><a href="{{ WB }}{{ v.ts }}/{{ v.url }}">{{ v.ts|d }}</a></td></tr>{% endfor %}</table>
+{% for v in vals %}<tr><td><a href="{{ url_for('country', a3=v.a3 or v.cid) }}">{{ v.cname }}</a></td><td class="n">{{ v.year|int if v.year }}</td><td class="n">{{ v.value|v }}</td><td>{% if v.comparison_value is not none %}{{ v.comparison }} average {{ v.comparison_value|v }}{% endif %}</td><td><a href="{{ WB }}{{ v.ts }}/{{ v.url }}">{{ v.ts|d }}</a></td></tr>{% endfor %}</table>
 {% else %}<p>No country values for this indicator were saved by the Wayback Machine.</p>{% endif %}
 {% endblock %}

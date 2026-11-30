@@ -57,7 +57,12 @@ def fmt_size(n):
     return f"{n} bytes"
 
 
-app.jinja_env.globals.update(WB=WB)
+def ckey(c):
+    """A country's address key: its three-letter code, or IDEA's number when it has none."""
+    return c["a3"] or str(c["id"])
+
+
+app.jinja_env.globals.update(WB=WB, ckey=ckey)
 
 
 def docs_for(name):
@@ -101,7 +106,7 @@ def indicator(sid):
     rows = db().execute("select s.*, d.name dname from series s join domains d on d.id=s.domain_id where s.id=? order by s.version desc", (sid,)).fetchall()
     if not rows:
         abort(404)
-    vals = db().execute("select v.*, c.name cname, c.a3 from cvalues v join countries c on c.id=v.country_id where series_id=? "
+    vals = db().execute("select v.*, c.name cname, c.a3, c.id cid from cvalues v join countries c on c.id=v.country_id where series_id=? "
                         "order by c.name, year", (sid,)).fetchall()
     return render_template("id_indicator.html", s=rows[0], libs=[r["dname"] for r in rows], vals=vals)
 
@@ -114,7 +119,7 @@ def countries():
 
 @app.route("/country/<a3>")
 def country(a3):
-    c = db().execute("select * from countries where a3=?", (a3.upper(),)).fetchone()
+    c = db().execute("select * from countries where a3=? or (a3 is null and cast(id as text)=?)", (a3.upper(), a3)).fetchone()
     if not c:
         abort(404)
     vals = db().execute("select * from cvalues where country_id=? order by sector, series, year", (c["id"],)).fetchall()
