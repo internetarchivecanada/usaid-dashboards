@@ -1,0 +1,12 @@
+{% extends "rs_base.html" %}{% block title %}{{ s.name }} · Dollars to Results, Rebuilt{% endblock %}
+{% block main %}
+<h1>{{ s.name }}</h1>
+{% if s.description %}<div class="prose"><p>{{ s.description }}</p></div>{% endif %}
+<h2>Disbursed by fiscal year</h2>
+{% for fy, total, w in by_year %}<div class="bar"><span class="l"><a href="{{ url_for('sector', sid=s.id, fy=fy) }}">FY {{ fy }}</a></span><span class="b" style="width:{{ (w*0.55)|round(1) }}%"></span><span class="v">{{ total|usd }}</span></div>{% endfor %}
+<div class="years" style="margin-top:18px">{% for y in ys %}<a href="{{ url_for('sector', sid=s.id, fy=y) }}" class="{{ 'on' if y==year }}">FY {{ y }}</a>{% endfor %}</div>
+<div class="grid"><div><h2>Countries, FY {{ year }}</h2>
+{% for name, total, w in top %}<div class="bar"><span class="l"><a href="{{ url_for('country', a3=top_rows[loop.index0].alpha3, fy=year) }}">{{ name }}</a></span><span class="b" style="width:{{ (w*0.5)|round(1) }}%"></span><span class="v">{{ total|usd }}</span></div>{% endfor %}</div>
+<div><h2>Results reported, FY {{ year }}</h2><table class="t"><tr><th>Result</th><th style="text-align:right">Countries</th></tr>
+{% for r in res %}<tr><td>{{ r.name }}</td><td class="n">{{ r.n }}</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

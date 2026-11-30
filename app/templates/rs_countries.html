@@ -1,0 +1,5 @@
+{% extends "rs_base.html" %}{% block title %}Countries · Dollars to Results, Rebuilt{% endblock %}
+{% block main %}<h1>Countries</h1>
+<table class="t"><tr><th>Country</th><th>Income group</th><th style="text-align:right">Disbursed, FY 2014–2023</th></tr>
+{% for r in rows %}<tr><td><a href="{{ url_for('country', a3=r.alpha3) }}">{{ r.name }}</a></td><td class="meta">{{ r.income_group or '' }}</td><td class="n">{{ r.total|usd }}</td></tr>{% endfor %}</table>
+{% endblock %}

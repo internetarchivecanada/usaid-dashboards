@@ -1,0 +1,11 @@
+{% extends "rm_base.html" %}
+{% block main %}
+<h1>Country Roadmaps, fiscal year {{ year }}</h1>
+<p class="lead">Each year USAID scored countries on two things: <b>commitment</b> (how far a country's laws, policies and institutions support its own development) and <b>capacity</b> (how far it can manage its own development), from 0 to 1, using {{ rel.n_indicators }} public indicators. Click a country to see its scores, every indicator, and its roadmap in six languages.</p>
+<div class="years">{% for y in years() %}<a href="{{ url_for('home', year=y) }}" class="{{ 'on' if y==year }}">FY {{ y }}</a>{% endfor %}</div>
+<div class="grid"><div>{{ chart }}
+<p class="meta">{{ rows|length }} countries. From the data built into the site's code, as captured on {{ rel.ts|d }}. Upper right: higher commitment and capacity.</p></div>
+<div><h2 style="margin-top:0">Countries</h2><ul class="clist">{% for r in rows %}<li><a href="{{ url_for('country', slug=r.slug, year=year) }}">{{ r.name }}</a></li>{% endfor %}</ul></div></div>
+<h2>Roadmap PDFs</h2>
+<p>{% for p in pdf_years %}<a href="{{ url_for('roadmaps') }}#fy{{ p.fy }}">FY {{ p.fy }}</a>: {{ p.n }} countries{{ ' · ' if not loop.last }}{% endfor %}, each in up to six languages.</p>
+{% endblock %}

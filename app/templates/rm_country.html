@@ -1,0 +1,29 @@
+{% extends "rm_base.html" %}
+{% block title %}{{ c.name }} · Country Roadmaps, Rebuilt{% endblock %}
+{% block main %}
+<p class="meta"><a href="{{ url_for('home', year=year) }}">All countries</a></p>
+<h1>{{ c.name }}</h1>
+{% if sc %}<div class="years">{% for y in years() if y in sc %}<a href="{{ url_for('country', slug=c.slug, year=y) }}" class="{{ 'on' if y==year }}">FY {{ y }}</a>{% endfor %}</div>
+<div class="grid"><div>
+<div class="score"><div class="com"><b>{{ sc[year].commitment|sc }}</b><span>Commitment, FY {{ year }}</span></div><div class="cap"><b>{{ sc[year].capacity|sc }}</b><span>Capacity, FY {{ year }}</span></div></div>
+<table class="t"><tr><th>Fiscal year</th><th style="text-align:right">Commitment</th><th style="text-align:right">Capacity</th></tr>
+{% for y, s in sc|dictsort|reverse %}<tr><td>FY {{ y }}</td><td class="n">{{ s.commitment|sc }}</td><td class="n">{{ s.capacity|sc }}</td></tr>{% endfor %}</table>
+</div><div>{{ chart }}</div></div>
+{% else %}<p>No scores were saved for {{ c.name }}; its roadmap PDFs are below.</p>{% endif %}
+
+<h2>Roadmap PDFs</h2>
+{% if by_fy %}<table class="t">{% for fy, ps in by_fy|dictsort|reverse %}<tr><td>FY {{ fy }}</td><td class="pdfs">{% for p in ps %}<a href="{{ pdf_url(p) }}">{{ LANGS.get(p.lang, p.lang) }}</a>{% endfor %}</td></tr>{% endfor %}</table>
+<p class="meta">Each PDF is the Wayback Machine's capture of the file on roadmaps.usaid.gov.</p>{% else %}<p>No roadmap PDF for {{ c.name }} was saved.</p>{% endif %}
+
+{% if table %}<h2>Indicators, FY {{ year }} release</h2>
+<p class="meta">Every indicator behind the scores, with each yearly value the FY {{ year }} release held for {{ c.name }}. Scaled values run from 0 to 1.</p>
+<table class="t"><tr><th>Indicator</th><th class="n">Latest</th><th class="n">Year</th><th>Trend</th></tr>
+{% set ns = namespace(cat='') %}
+{% for (typ, cat, ind), vals in table.items() %}
+{% if cat != ns.cat %}{% set ns.cat = cat %}<tr><td colspan="4"><span class="tag {{ typ }}">{{ typ|capitalize }}</span> <b>{{ cat }}</b></td></tr>{% endif %}
+<tr><td>{{ ind }}</td><td class="n">{% if vals %}{{ vals[-1][1]|val }}{% endif %}</td><td class="n">{% if vals %}{{ vals[-1][0] }}{% endif %}</td>
+<td>{% if vals|length > 1 %}{% set lo = vals|map(attribute=1)|min %}{% set hi = vals|map(attribute=1)|max %}{% set rng = (hi - lo) or 1 %}
+<svg class="spark" width="120" height="26" viewBox="0 0 120 26"><polyline fill="none" stroke="{{ '#ba0c2f' if typ=='commitment' else '#0067b9' }}" stroke-width="1.6" points="{% for y, v in vals %}{{ (loop.index0 * 116 / (vals|length - 1) + 2)|round(1) }},{{ (23 - (v - lo) * 20 / rng)|round(1) }} {% endfor %}"/></svg>
+<span class="meta">{{ vals[0][0] }}–{{ vals[-1][0] }}</span>{% endif %}</td></tr>
+{% endfor %}</table>{% endif %}
+{% endblock %}

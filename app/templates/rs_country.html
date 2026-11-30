@@ -1,0 +1,16 @@
+{% extends "rs_base.html" %}{% block title %}{{ c.name }} · Dollars to Results, Rebuilt{% endblock %}
+{% block main %}
+<p class="meta"><a href="{{ url_for('countries') }}">Countries</a></p>
+<h1>{{ c.name }}</h1>
+{% if c.description %}<p class="lead">{{ c.description }}</p>{% endif %}
+<h2>Disbursed by fiscal year</h2>
+{% for fy, total, w in by_year %}<div class="bar"><span class="l"><a href="{{ url_for('country', a3=c.alpha3, fy=fy) }}">FY {{ fy }}</a></span><span class="b" style="width:{{ (w*0.55)|round(1) }}%"></span><span class="v">{{ total|usd }}</span></div>{% endfor %}
+<div class="years" style="margin-top:18px">{% for y in ys %}<a href="{{ url_for('country', a3=c.alpha3, fy=y) }}" class="{{ 'on' if y==year }}">FY {{ y }}</a>{% endfor %}</div>
+<h2>By sector, FY {{ year }}</h2>
+{% for name, total, w in sec %}<div class="bar"><span class="l"><a href="{{ url_for('sector', sid=sec_rows[loop.index0].id, fy=year) }}">{{ name }}</a></span><span class="b" style="width:{{ (w*0.5)|round(1) }}%"></span><span class="v">{{ total|usd }}</span></div>{% endfor %}
+<h2>Results reported, FY {{ year }} <span class="meta">{{ res|length }}</span></h2>
+{% if res %}<table class="t"><tr><th>Sector</th><th>Result</th><th style="text-align:right">Value</th><th style="text-align:right">Male / female</th></tr>
+{% for r in res %}<tr><td class="meta">{{ r.sector }}</td><td>{{ r.name }}</td><td class="n">{{ r.value|num }}{% if r.rtype=='percent' %}%{% endif %}</td><td class="n meta">{% if r.male is not none or r.female is not none %}{{ r.male|num }} / {{ r.female|num }}{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<p>No results were reported for {{ c.name }} in FY {{ year }}.</p>{% endif %}
+{% if c.link %}<p class="meta">USAID's page for {{ c.name }}: <a href="{{ c.link|replace('https://www.usaid.gov', '/usaid-www/2025') }}">rebuilt copy</a>.</p>{% endif %}
+{% endblock %}

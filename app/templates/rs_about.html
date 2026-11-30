@@ -1,0 +1,10 @@
+{% extends "rs_base.html" %}{% block title %}About · Dollars to Results, Rebuilt{% endblock %}
+{% block main %}<div class="prose">
+<h1>About this rebuild</h1>
+<p>Dollars to Results, at results.usaid.gov, showed what USAID disbursed in each country and sector, and the results it reported, year by year. The site loaded its data from one file per fiscal year. The Wayback Machine saved all of them, and this rebuild reads them directly. It also offers the full dataset the site gave for download.</p>
+<table class="t"><tr><th>File</th><th>Captured</th><th style="text-align:right">Size</th></tr>
+{% for s in src %}<tr><td><a href="{{ WB }}{{ s.ts }}/{{ s.url }}">{{ s.name }}</a></td><td>{{ s.ts|d }}</td><td class="n">{{ (s.bytes/1e6)|round(1) }} MB</td></tr>{% endfor %}</table>
+<p>The 2013 and 2024 files hold no disbursements or results, so those years are not shown.</p>
+<p>Amounts are as the site published them, in US dollars disbursed. Read USAID's own notes for data users, included in the full dataset, before drawing conclusions.</p>
+<p class="meta">Not a USAID website. To send a correction or ask for something to be removed, contact the Internet Archive.</p>
+</div>{% endblock %}

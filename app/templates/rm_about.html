@@ -1,0 +1,15 @@
+{% extends "rm_base.html" %}
+{% block title %}About · Country Roadmaps, Rebuilt{% endblock %}
+{% block main %}<div class="prose">
+<h1>About this rebuild</h1>
+<p>USAID's Country Roadmaps, at roadmaps.usaid.gov, scored countries each fiscal year on commitment and capacity. Each score was built from public indicators. The site showed them in an interactive chart, a page for each country, and a PDF roadmap for each country in up to six languages.</p>
+<h2>How it was rebuilt</h2>
+<p>The site was a single-page web application. The Wayback Machine's captures of its data-file addresses (for example its CSV downloads) hold only the application's own HTML page, not the data. But the application carried its data inside its code, and the Wayback Machine saved that code. We read the scores, indicator definitions and yearly indicator values from these saved versions:</p>
+<table class="t"><tr><th>Release</th><th>Captured</th><th class="n">Countries scored</th><th class="n">Indicators</th></tr>
+{% for r in rels %}<tr><td>FY {{ r.year }}</td><td>{{ r.ts|d }}</td><td class="n">{{ r.n_countries }}</td><td class="n">{{ r.n_indicators }}</td></tr>{% endfor %}</table>
+<p>We also copied the {{ n_pdf }} roadmap PDFs and guides the Wayback Machine saved. Every PDF is checked for being complete. If a capture was cut off, we use a complete capture of the same file where one exists.</p>
+<h2>What is not here</h2>
+<ul><li>The site's own interactive pages. The chart, country pages and tables here are redrawn from its data.</li>
+<li>Releases before FY 2022 as data: for those years the Wayback Machine holds no saved copy of the code with the data, only a few PDFs.</li></ul>
+<p class="meta">Not a USAID website. To send a correction or ask for something to be removed, contact the Internet Archive.</p>
+</div>{% endblock %}

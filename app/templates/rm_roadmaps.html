@@ -1,0 +1,11 @@
+{% extends "rm_base.html" %}
+{% block title %}Roadmap PDFs · Country Roadmaps, Rebuilt{% endblock %}
+{% block main %}
+<h1>Country roadmap PDFs</h1>
+<p class="lead">USAID published a roadmap PDF for each country every year, in up to six languages. These are the ones the Wayback Machine saved.</p>
+<p>{% for fy in by_fy|sort|reverse %}<a href="#fy{{ fy }}">FY {{ fy }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>
+{% for fy, cs in by_fy|dictsort|reverse %}<h2 id="fy{{ fy }}">FY {{ fy }} <span class="meta">{{ cs|length }} countries</span></h2>
+<table class="t">{% for (name, slug), ps in cs|dictsort %}<tr><td>{% if slug %}<a href="{{ url_for('country', slug=slug) }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</td><td class="pdfs">{% for p in ps %}<a href="{{ pdf_url(p) }}">{{ LANGS.get(p.lang, p.lang) }}</a>{% endfor %}</td></tr>{% endfor %}</table>
+{% endfor %}
+{% if guides %}<h2>Guides</h2><ul>{% for g in guides %}<li><a href="{{ pdf_url(g) }}">{{ g.url.rsplit('/',1)[-1]|replace('%20',' ') }}</a></li>{% endfor %}</ul>{% endif %}
+{% endblock %}
