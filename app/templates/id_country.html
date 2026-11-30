@@ -6,7 +6,7 @@
 <dl class="f">{% if c.region %}<dt>Region</dt><dd>{{ c.region }}</dd>{% endif %}{% if c.income_group %}<dt>Income group</dt><dd>{{ c.income_group }}</dd>{% endif %}
 {% for k, v in facts %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
 <p class="meta">From IDEA's country list as saved {{ c.ts|d }}{% if prof %} and its {{ c.name }} dashboard as saved <a href="{{ WB }}{{ prof.ts }}/{{ prof.url }}">{{ prof.ts|d }}</a>{% endif %}.</p>
-{% if docs %}<h2>Fact sheets and snapshots</h2><ul>{% for r in docs %}<li><a href="{{ url_for('file', p=r.path[1:]) }}">{{ r.title }}</a> <span class="meta">{{ r.ext|upper }}, {{ r.size|size }}, saved {{ r.ts|d }}</span></li>{% endfor %}</ul>{% endif %}
+{% if docs %}<h2>Fact sheets and snapshots</h2><ul>{% for r in docs %}<li><a href="{{ url_for('file', p=r.path[1:]) }}">{{ r.grp[:-1] if r.grp.endswith("s") else r.grp }}: {{ r.title|title_ }}</a> <span class="meta">{{ r.ext|upper }}, {{ r.size|size }}, saved {{ r.ts|d }}</span></li>{% endfor %}</ul>{% endif %}
 <h2>Saved country values</h2>
 {% if table %}
 <p class="meta">From {{ caps|length }} saved data response{{ 's' if caps|length != 1 }}: {% for ts, u in caps %}<a href="{{ WB }}{{ ts }}/{{ u }}">{{ ts|d }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
@@ -14,6 +14,6 @@
 <table class="t"><tr><th>Indicator</th><th>Values by year</th><th>Compared with</th></tr>
 {% for (sid, name), vs in sers.items() %}<tr><td>{% if sid %}<a href="{{ url_for('indicator', sid=sid|int) }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</td>
 <td>{% for v in vs %}{{ v.year|int if v.year }}: <b>{{ v.value|v }}</b>{{ "; " if not loop.last }}{% endfor %}</td>
-<td class="meta">{% set l = vs|last %}{% if l.comparison_value is not none %}{{ l.comparison }} average {{ l.comparison_value|v }}{% endif %}</td></tr>{% endfor %}</table>{% endfor %}
+<td class="meta">{% set l = vs|last %}{% if l.comparison_value is not none %}{{ l.comparison|comp }} average {{ l.comparison_value|v }}{% endif %}</td></tr>{% endfor %}</table>{% endfor %}
 {% else %}<p>No country values for {{ c.name }} were saved by the Wayback Machine. IDEA fetched them only as a page was used.</p>{% endif %}
 {% endblock %}

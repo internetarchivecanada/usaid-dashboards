@@ -10,7 +10,7 @@
 <div class="box"><b>What is missing.</b> IDEA's dashboards and query tool asked the site's data service for numbers as you used them. The Wayback Machine saved those answers only when a visitor's browser asked for them during a capture, so country values survive for only {{ n.with_values }} countries. The indicator definitions, the country list and IDEA's own reports were saved. <a href="{{ url_for('about') }}">More about what survives</a>.</div>
 <h2>Indicator libraries</h2>
 <table class="t"><tr><th>Library</th><th>What IDEA said it holds</th><th class="n">Indicators saved</th></tr>
-{% for d in domains %}<tr><td>{% if d.n %}<a href="{{ url_for('indicators', library=d.id) }}">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}</td><td>{{ d.description }}</td><td class="n">{{ d.n or "not saved" }}</td></tr>{% endfor %}
+{% for d in domains %}<tr><td>{% if d.n %}<a href="{{ url_for('indicators', library=d.id) }}">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}</td><td>{{ d.description }}</td><td class="n">{{ "{:,}".format(d.n) if d.n else "not saved" }}</td></tr>{% endfor %}
 </table>
 <h2>Reports</h2>
 <ul>{% for g in groups %}<li><a href="{{ url_for('reports') }}#{{ g.grp|replace(' ','-') }}">{{ g.grp }}</a>: {{ g.n }}</li>{% endfor %}</ul>

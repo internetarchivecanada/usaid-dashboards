@@ -62,6 +62,18 @@ def ckey(c):
     return c["a3"] or str(c["id"])
 
 
+@app.template_filter("comp")
+def fmt_comp(x):
+    return {"region": "regional", "": ""}.get(x or "", x)
+
+
+@app.template_filter("title_")
+def fmt_title(t):
+    """File names as titles: 'mozambique' -> 'Mozambique', 'cote-d-ivoire' -> 'Cote D Ivoire'."""
+    t = (t or "").replace("-", " ").replace("%20", " ").strip()
+    return t[:1].upper() + t[1:] if t and not t.islower() else t.title()
+
+
 app.jinja_env.globals.update(WB=WB, ckey=ckey)
 
 
@@ -123,8 +135,12 @@ def country(a3):
     if not c:
         abort(404)
     vals = db().execute("select * from cvalues where country_id=? order by sector, series, year", (c["id"],)).fetchall()
-    table = {}
+    table, seen = {}, set()
     for v in vals:
+        k = (v["series_id"], v["series"], v["year"], v["value"])
+        if k in seen:   # the same value saved in two responses
+            continue
+        seen.add(k)
         table.setdefault(v["sector"] or "", {}).setdefault((v["series_id"], v["series"]), []).append(v)
     caps = sorted({(v["ts"], v["url"]) for v in vals})
     import json
