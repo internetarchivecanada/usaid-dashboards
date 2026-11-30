@@ -197,7 +197,7 @@ DOC_GROUPS = [
     ("/documents/", "Other IDEA files"),
     ("/country_dashboard/", "Other IDEA files"),
     ("/v0/", "Other IDEA files"),
-    ("/sites/", "Earlier site (Office of Innovation and Development Alliances, 2011-2015)"),
+    ("/sites/", "Earlier site: Office of Innovation and Development Alliances"),
 ]
 
 
