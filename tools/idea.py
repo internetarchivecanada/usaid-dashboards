@@ -255,6 +255,8 @@ def build():
         for x in (d.get("series", []) if isinstance(d, dict) else []):
             c.execute("insert or replace into series values (?,?,?,?,?,?,?,?,?,?,?)", (dom, x["id"], x.get("name"), x.get("definition"),
                       x.get("source_name"), x.get("source_citation"), x.get("methodological_notes"), x.get("relevance"), None, v, ts))
+    for dom, v, ts in c.execute("select domain_id, max(version), max(ts) from series group by 1").fetchall():
+        c.execute("update domains set version=?, ts=? where id=?", (v, ts, dom))
     for url, ts, d in load(c, r"metadata_download\.csv$"):
         if isinstance(d, str):
             for r in csv.DictReader(io.StringIO(d)):
@@ -277,11 +279,12 @@ def build():
         if not isinstance(d, dict):
             continue
         cid = d.get("country_id")
+        c.execute("delete from cvalues where url=?", (url,))
         for x in d.get("series_data", []):
-            for v in x.get("country_values", x.get("values", [])) or []:
-                if isinstance(v, dict):
-                    c.execute("insert into cvalues values (?,?,?,?,?,?,?,?,?,?)", (cid, x.get("series_id"), x.get("name"),
-                              d.get("sector_name"), v.get("year"), num(v.get("value")), "world", num(x.get("world_average")), ts, url))
+            if x.get("country_value") is not None:
+                c.execute("insert into cvalues values (?,?,?,?,?,?,?,?,?,?)", (cid, num(x.get("series_id")), x.get("name"),
+                          d.get("sector_name"), num(x.get("year")), num(x.get("country_value")), "regional",
+                          num(x.get("regional_average")), ts, url))
     for url, ts, d in load(c, r"/countries/\d+/download\.csv$"):
         if not isinstance(d, str):
             continue
