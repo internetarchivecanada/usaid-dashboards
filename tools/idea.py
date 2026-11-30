@@ -190,9 +190,9 @@ def load(c, pattern):
 
 DOC_GROUPS = [
     ("/prepared/factsheets/", "Country fact sheets"),
-    ("/prepared/snapshots/", "Country snapshots"),
-    ("/prepared/trends reports/", "Trend reports"),
-    ("/prepared/analytical briefers/", "Analytical briefers"),
+    ("/prepared/snapshots/", "EADS snapshots"),
+    ("/prepared/trends reports/", "Regional trend reports"),
+    ("/prepared/analytical briefers/", "EADS analytical briefs"),
     ("/prepared/", "Other IDEA files"),
     ("/documents/", "Other IDEA files"),
     ("/country_dashboard/", "Other IDEA files"),
@@ -209,6 +209,38 @@ def doc_group(path):
     return "Other IDEA files"
 
 
+SKIP = re.compile(r"^(snapshots?|analytical brief|usaid|eads|economic analysis|and data|data services|services \(eads\)|introduction|"
+                  r"economic overview|from the american people|no\.? ?\d+|page \d+|[\d\s,./-]+)$", re.I)
+
+
+def pdf_title(full):
+    """A report's own title: the PDF's Title field when it is a real title, else its first capitalised heading."""
+    import subprocess
+    env = dict(os.environ, PATH="/opt/homebrew/bin:/usr/bin:/bin")
+    try:
+        info = subprocess.run(["pdfinfo", full], capture_output=True, text=True, timeout=30, env=env).stdout
+        t = next((l.split(":", 1)[1].strip() for l in info.splitlines() if l.startswith("Title:")), "")
+        if len(t) > 8 and not re.match(r"(microsoft|untitled|slide|document\d*$)", t, re.I) and not re.search(r"\.(docx?|indd|pdf|xlsx?)$", t, re.I):
+            return t
+        text = subprocess.run(["pdftotext", "-f", "1", "-l", "1", full, "-"], capture_output=True, text=True, timeout=30, env=env).stdout
+    except Exception:
+        return None
+    heads = []
+    for l in (x.strip() for x in text.splitlines()):
+        if not l:
+            if heads:
+                break
+            continue
+        letters = [ch for ch in l if ch.isalpha()]
+        if len(l) >= 6 and letters and sum(ch.isupper() for ch in letters) / len(letters) > 0.8 and not SKIP.match(l):
+            heads.append(l)
+            if len(heads) == 2:
+                break
+        elif heads:
+            break
+    return " · ".join(heads).title() if heads else None
+
+
 def build():
     c = conn()
     c.executescript("""
@@ -222,7 +254,8 @@ def build():
     create table cvalues (country_id int, series_id int, series text, sector text, year int, value real, comparison text,
         comparison_value real, ts text, url text);
     create index cv on cvalues(country_id);
-    create table docs (path text primary key, title text, grp text, ext text, size int, ts text, url text, file text, note text);
+    create table docs (path text primary key, title text, grp text, ext text, size int, ts text, url text, file text, note text,
+        subtitle text);
     create table meta (k text primary key, v text);
     """)
     # countries: the newest saved full list; region and income group names from the newest saved lookups
@@ -299,8 +332,9 @@ def build():
         p = urllib.parse.unquote(urllib.parse.urlsplit(url).path)
         name = p.rsplit("/", 1)[-1]
         title = re.sub(r"[_]+", " ", os.path.splitext(name)[0]).strip()
-        c.execute("insert or replace into docs values (?,?,?,?,?,?,?,?,?)", (p, title, doc_group(p), os.path.splitext(name)[1].lower().lstrip("."),
-                  size, ts, url, path, note))
+        grp, ext = doc_group(p), os.path.splitext(name)[1].lower().lstrip(".")
+        sub = pdf_title(os.path.join(DATA, path)) if ext == "pdf" and grp != "Country fact sheets" else None
+        c.execute("insert or replace into docs values (?,?,?,?,?,?,?,?,?,?)", (p, title, grp, ext, size, ts, url, path, note, sub))
     c.execute("insert or replace into meta values ('built', ?)", (time.strftime("%F %T"),))
     c.commit()
     for t in ("domains", "series", "countries", "profiles", "cvalues", "docs"):

@@ -78,11 +78,11 @@ app.jinja_env.globals.update(WB=WB, ckey=ckey)
 
 
 def docs_for(name):
-    """Fact sheets and snapshots whose file name carries the country's name."""
+    """Fact sheets whose file name carries the country's name."""
     words = re.sub(r"[^a-z]+", " ", name.lower()).split()
     if not words:
         return []
-    rows = db().execute("select * from docs where grp in ('Country fact sheets','Country snapshots') order by ts desc").fetchall()
+    rows = db().execute("select * from docs where grp='Country fact sheets' order by ts desc").fetchall()
     key = " ".join(words)
     return [r for r in rows if key in " ".join(re.sub(r"[^a-z]+", " ", r["title"].lower()).split())]
 
@@ -164,7 +164,7 @@ def reports():
     by = {}
     for r in rows:
         by.setdefault(r["grp"], []).append(r)
-    order = ["Country fact sheets", "Country snapshots", "Trend reports", "Analytical briefers", "Other IDEA files"]
+    order = ["Country fact sheets", "Regional trend reports", "EADS analytical briefs", "EADS snapshots", "Other IDEA files"]
     groups = [(g, by[g]) for g in order if g in by] + [(g, v) for g, v in by.items() if g not in order]
     return render_template("id_reports.html", groups=groups)
 

@@ -6,5 +6,5 @@
 <p>{% for g, rows in groups %}<a href="#{{ g|replace(' ','-') }}">{{ g }}</a> ({{ rows|length }}){{ " · " if not loop.last }}{% endfor %}</p>
 {% for g, rows in groups %}<h2 id="{{ g|replace(' ','-') }}">{{ g }}</h2>
 <table class="t"><tr><th>File</th><th>Type</th><th class="n">Size</th><th>Saved</th></tr>
-{% for r in rows %}<tr><td><a href="{{ url_for('file', p=r.path[1:]) }}">{{ r.title|title_ }}</a>{% if r.note and 'kept it' in r.note %} <span class="meta">(only an incomplete copy was saved)</span>{% endif %}</td><td>{{ r.ext|upper }}</td><td class="n">{{ r.size|size }}</td><td><a href="{{ WB }}{{ r.ts }}/{{ r.url }}">{{ r.ts|d }}</a></td></tr>{% endfor %}</table>{% endfor %}
+{% for r in rows %}<tr><td><a href="{{ url_for('file', p=r.path[1:]) }}">{{ r.title|title_ }}</a>{% if r.subtitle %}<br><span class="meta">{{ r.subtitle }}</span>{% endif %}{% if r.note and 'kept it' in r.note %} <span class="meta">(only an incomplete copy was saved)</span>{% endif %}</td><td>{{ r.ext|upper }}</td><td class="n">{{ r.size|size }}</td><td><a href="{{ WB }}{{ r.ts }}/{{ r.url }}">{{ r.ts|d }}</a></td></tr>{% endfor %}</table>{% endfor %}
 {% endblock %}
