@@ -333,6 +333,9 @@ def build():
         name = p.rsplit("/", 1)[-1]
         title = re.sub(r"[_]+", " ", os.path.splitext(name)[0]).strip()
         grp, ext = doc_group(p), os.path.splitext(name)[1].lower().lstrip(".")
+        y = re.search(r"/trends reports/(\d{4})/", p.lower())
+        if y:
+            title = f"{title} ({y.group(1)})"
         sub = pdf_title(os.path.join(DATA, path)) if ext == "pdf" and grp != "Country fact sheets" else None
         c.execute("insert or replace into docs values (?,?,?,?,?,?,?,?,?,?)", (p, title, grp, ext, size, ts, url, path, note, sub))
     c.execute("insert or replace into meta values ('built', ?)", (time.strftime("%F %T"),))
