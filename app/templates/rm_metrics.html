@@ -4,6 +4,6 @@
 <h1>What the Roadmaps measure, FY {{ year }}</h1>
 <div class="years">{% for y in years() %}<a href="{{ url_for('metrics', year=y) }}" class="{{ 'on' if y==year }}">FY {{ y }}</a>{% endfor %}</div>
 <table class="t"><tr><th>Measure</th><th>Indicator</th><th>What it measures</th><th>Source</th></tr>
-{% for r in rows %}<tr><td><span class="tag {{ r.type }}">{{ (r.type or '')|capitalize }}</span><br>{{ r.category }}</td><td><b>{{ r.name }}</b></td><td>{{ r.description }}</td><td class="meta">{{ r.source }}</td></tr>{% endfor %}</table>
+{% for r in rows %}<tr><td><span class="tag {{ r.type }}">{{ (r.type or '')|capitalize }}</span><br>{{ r.category }}</td><td><b>{{ r.name }}</b></td><td>{{ r.description|links }}</td><td class="meta">{{ r.source }}</td></tr>{% endfor %}</table>
 <p class="meta">Definitions as they appear in the data built into the site's code for the FY {{ year }} release.</p>
 {% endblock %}

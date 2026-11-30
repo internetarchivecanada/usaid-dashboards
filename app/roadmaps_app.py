@@ -70,6 +70,21 @@ def fmt_val(x):
     return f"{x:,.0f}" if abs(x) >= 1000 else (f"{x:.3g}" if abs(x) < 10 else f"{x:.1f}")
 
 
+A_TAG = re.compile(r"""<a\s[^>]*href=['"](https?://[^'"]+)['"][^>]*>(.*?)</a>""", re.I | re.S)
+
+
+@app.template_filter("links")
+def fmt_links(text):
+    """Metric descriptions carry source links as HTML: keep those links (escaped, http/https only), drop other tags."""
+    out, last = [], 0
+    for m in A_TAG.finditer(text or ""):
+        out.append(escape(re.sub(r"<[^>]+>", "", text[last:m.start()])))
+        out.append(Markup('<a href="{}" rel="nofollow">{}</a>').format(m.group(1), re.sub(r"<[^>]+>", "", m.group(2))))
+        last = m.end()
+    out.append(escape(re.sub(r"<[^>]+>", "", (text or "")[last:])))
+    return Markup("").join(out)
+
+
 app.jinja_env.globals.update(LANGS=LANGS, WB=WB, years=years)
 
 
