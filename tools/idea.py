@@ -40,7 +40,8 @@ def log(*a):
 def conn():
     os.makedirs(DATA, exist_ok=True)
     c = sqlite3.connect(os.path.join(DATA, "idea.db"), timeout=120)
-    c.execute("pragma journal_mode=wal")
+    if sys.argv[1:2] != ["build"]:
+        c.execute("pragma journal_mode=wal")
     c.executescript("""
     create table if not exists q (key text primary key, kind text, url text, ts text, mime text, status text default 'todo',
         path text, size int, got_ts text, note text, err text, updated real);
@@ -340,6 +341,7 @@ def build():
         c.execute("insert or replace into docs values (?,?,?,?,?,?,?,?,?,?)", (p, title, grp, ext, size, ts, url, path, note, sub))
     c.execute("insert or replace into meta values ('built', ?)", (time.strftime("%F %T"),))
     c.commit()
+    c.execute("pragma journal_mode=delete")   # the site opens the database read-only; leave no write-ahead log behind
     for t in ("domains", "series", "countries", "profiles", "cvalues", "docs"):
         print(t, c.execute(f"select count(*) from {t}").fetchone()[0])
     print(c.execute("select grp, count(*) from docs group by 1").fetchall())
