@@ -1,0 +1,17 @@
+{% extends "id_base.html" %}
+{% block main %}
+<h1>IDEA, rebuilt</h1>
+<p class="lead">IDEA was USAID's site for international development statistics: country dashboards, a query tool, and the indicator libraries behind USAID's Country Roadmaps and other tools. This rebuild shows what the Wayback Machine saved of it.</p>
+<div class="stats">
+<a href="{{ url_for('indicators') }}"><b>{{ "{:,}".format(n.series_distinct) }}</b><span>indicators described, in {{ domains|selectattr('n')|list|length }} libraries</span></a>
+<a href="{{ url_for('countries') }}"><b>{{ n.countries }}</b><span>countries and territories; saved data for {{ n.with_values }}</span></a>
+<a href="{{ url_for('reports') }}"><b>{{ "{:,}".format(n.docs) }}</b><span>reports and files</span></a>
+</div>
+<div class="box"><b>What is missing.</b> IDEA's dashboards and query tool asked the site's data service for numbers as you used them. The Wayback Machine saved those answers only when a visitor's browser asked for them during a capture, so country values survive for only {{ n.with_values }} countries. The indicator definitions, the country list and IDEA's own reports were saved. <a href="{{ url_for('about') }}">More about what survives</a>.</div>
+<h2>Indicator libraries</h2>
+<table class="t"><tr><th>Library</th><th>What IDEA said it holds</th><th class="n">Indicators saved</th></tr>
+{% for d in domains %}<tr><td>{% if d.n %}<a href="{{ url_for('indicators', library=d.id) }}">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}</td><td>{{ d.description }}</td><td class="n">{{ d.n or "not saved" }}</td></tr>{% endfor %}
+</table>
+<h2>Reports</h2>
+<ul>{% for g in groups %}<li><a href="{{ url_for('reports') }}#{{ g.grp|replace(' ','-') }}">{{ g.grp }}</a>: {{ g.n }}</li>{% endfor %}</ul>
+{% endblock %}

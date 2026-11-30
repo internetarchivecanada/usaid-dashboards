@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}IDEA, Rebuilt{% endblock %}</title>
+<meta name="description" content="USAID's International Data and Economic Analysis site (idea.usaid.gov), rebuilt from Wayback Machine captures by Wayback Machine Labs at the Internet Archive.">
+<style>
+:root{--deep:#123f4a;--accent:#d9822b;--ink:#1f2a2e;--mut:#5d6b70;--rule:#d8dfe1;--soft:#eef3f4;--bg:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "Source Sans Pro","Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:#0f6274}
+.notice{background:#1b1b1b;color:#eee;font-size:13px;padding:7px 16px;text-align:center}.notice a{color:#fff}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+header{background:var(--deep);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:14px}
+header a.name{color:#fff;text-decoration:none;font-size:24px;font-weight:700;letter-spacing:.02em}
+header a.name b{color:var(--accent)}
+header a.name small{display:block;font-size:13px;font-weight:400;opacity:.85;letter-spacing:0}
+header nav a{color:#fff;margin-left:18px;text-decoration:none;font-weight:600;font-size:15px}
+main{padding:22px 0 48px}
+h1{font-size:30px;line-height:1.2;margin:4px 0 12px;color:var(--deep)}
+h2{font-size:20px;margin:28px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--accent);color:var(--deep);display:inline-block}
+h3{font-size:17px;margin:20px 0 6px}
+.lead{font-size:18px;max-width:800px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.stats a,.stats div{flex:1 1 180px;background:var(--soft);padding:12px 14px;text-decoration:none;color:var(--ink);border-left:4px solid var(--accent)}
+.stats b{display:block;font-size:26px;color:var(--deep)}.stats span{font-size:14px;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tabs a{padding:4px 12px;border:1px solid var(--deep);border-radius:4px;text-decoration:none;font-size:14px}
+.tabs a.on{background:var(--deep);color:#fff}
+form.s input{font:inherit;padding:6px 10px;border:1px solid var(--rule);width:min(420px,100%)}form.s button{font:inherit;padding:6px 14px;background:var(--deep);color:#fff;border:0}
+.clist{columns:3 200px;column-gap:18px;padding:0;list-style:none;font-size:15px}.clist li{break-inside:avoid;margin-bottom:2px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.t th{background:var(--soft)}
+table.t td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ser{border-bottom:1px solid var(--rule);padding:10px 0}.ser h3{margin:0 0 4px;font-size:16px}.ser p{margin:2px 0;font-size:14px}
+.meta{font-size:14px;color:var(--mut)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:5px;vertical-align:middle}
+.prose{max-width:800px}.prose li{margin-bottom:6px}
+.box{background:var(--soft);padding:12px 16px;max-width:800px;border-left:4px solid var(--deep)}
+dl.f{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:15px;max-width:800px}dl.f dt{font-weight:700}dl.f dd{margin:0}
+footer{border-top:1px solid var(--rule);padding:16px 0 32px;font-size:13px;color:var(--mut)}
+@media (max-width:700px){header nav a{margin:0 14px 0 0}table.t{font-size:13px}}
+</style></head><body>
+<div class="notice">A rebuild of USAID's IDEA site from <a href="https://web.archive.org/web/2025/https://idea.usaid.gov/">Wayback Machine captures</a>, by Wayback Machine Labs at the Internet Archive. Not a USAID website.</div>
+<header><div class="wrap"><a class="name" href="{{ url_for('home') }}"><b>IDEA</b>, Rebuilt<small>International Data and Economic Analysis, idea.usaid.gov</small></a>
+<nav><a href="{{ url_for('indicators') }}">Indicators</a><a href="{{ url_for('countries') }}">Countries</a><a href="{{ url_for('reports') }}">Reports</a><a href="{{ url_for('about') }}">About</a></nav></div></header>
+<main><div class="wrap">{% block main %}{% endblock %}</div></main>
+<footer><div class="wrap">Rebuilt by Wayback Machine Labs at the Internet Archive from captures of idea.usaid.gov saved by the Wayback Machine. <a href="{{ url_for('about') }}">About this rebuild</a>. Also rebuilt: <a href="/usaid-roadmaps/">Country Roadmaps</a>, <a href="/usaid-results/">Dollars to Results</a>, <a href="/usaid-ddl/">Development Data Library</a>, <a href="/usaid-www/">usaid.gov</a>, <a href="/dec/">DEC</a>.</div></footer>
+</body></html>

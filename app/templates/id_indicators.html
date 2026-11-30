@@ -1,0 +1,11 @@
+{% extends "id_base.html" %}
+{% block title %}Indicators: {{ dom.name }} | IDEA, Rebuilt{% endblock %}
+{% block main %}
+<h1>Indicators</h1>
+<p class="meta">Each library as last saved, {{ dom.ts|d }} (data version {{ dom.version }}).</p>
+<div class="tabs">{% for d in domains %}<a href="{{ url_for('indicators', library=d.id) }}" class="{{ 'on' if d.id == dom.id }}">{{ d.name }} ({{ d.n }})</a>{% endfor %}</div>
+<p>{{ dom.description }}</p>
+<form class="s" method="get"><input type="hidden" name="library" value="{{ dom.id }}"><input name="q" value="{{ q }}" placeholder="Search names, definitions, sources" aria-label="Search indicators"> <button>Search</button></form>
+<p class="meta">{{ rows|length }} indicators{% if q %} matching “{{ q }}”{% endif %}.</p>
+{% for s in rows %}<div class="ser"><h3><a href="{{ url_for('indicator', sid=s.id) }}">{{ s.name }}</a></h3><p>{{ s.definition|truncate(300) }}</p><p class="meta">{{ s.source }}{% if s.last_update %} · updated {{ s.last_update }}{% endif %}</p></div>{% endfor %}
+{% endblock %}

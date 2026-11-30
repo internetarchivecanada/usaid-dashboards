@@ -1,0 +1,7 @@
+{% extends "id_base.html" %}
+{% block title %}Countries | IDEA, Rebuilt{% endblock %}
+{% block main %}
+<h1>Countries</h1>
+<p>IDEA's list of {{ rows|length }} countries and territories. A dot <span class="dot"></span> marks the ones with saved country values.</p>
+<ul class="clist">{% for c in rows %}<li><a href="{{ url_for('country', a3=c.a3) }}">{{ c.name }}</a>{% if c.nv %}<span class="dot" title="{{ c.nv }} saved values"></span>{% endif %}</li>{% endfor %}</ul>
+{% endblock %}

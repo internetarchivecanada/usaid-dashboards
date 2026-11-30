@@ -1,0 +1,20 @@
+{% extends "id_base.html" %}
+{% block title %}About | IDEA, Rebuilt{% endblock %}
+{% block main %}
+<div class="prose">
+<h1>About this rebuild</h1>
+<p>IDEA (International Data and Economic Analysis) was a USAID website at idea.usaid.gov. This rebuild was made by Wayback Machine Labs at the Internet Archive from what the Wayback Machine saved of the site up to March 31, 2025. It is not a USAID website.</p>
+<h2>What was saved</h2>
+<ul>
+<li><b>The indicator catalogue.</b> IDEA described its data in libraries (“data domains”). Each library's list of indicators, with definitions, sources and notes on method, is shown as last saved. The saved versions date from {{ n.versions[0]|d }} to {{ n.versions[1]|d }}.</li>
+<li><b>The country list</b>, with region, income group and the profile facts IDEA showed.</li>
+<li><b>Reports and files:</b> {{ "{:,}".format(n.docs) }}, including country fact sheets, country snapshots, trend reports and analytical briefers. {% if n.swapped %}{{ n.swapped }} were cut off in the capture first chosen and were replaced with a complete capture of the same file. {% endif %}{% if n.kept %}For {{ n.kept }}, no complete capture exists; they are marked. {% endif %}</li>
+<li><b>{{ n.data }} saved data responses</b> from IDEA's data service, the source of everything above apart from the reports.</li>
+</ul>
+<h2>What is missing</h2>
+<p>IDEA's country dashboards and query tool fetched their numbers as you used them. The Wayback Machine saved those answers only when a visitor's browser asked for them while a capture was being made. Country values survive for {{ n.with_values }} countries; for the rest, this rebuild shows the country facts and any fact sheets or snapshots.</p>
+<p>The address idea.usaid.gov was used earlier, from about 2011 to 2015, by USAID's Office of Innovation and Development Alliances. Files from that earlier site are listed separately under Reports.</p>
+<h2>How it was made</h2>
+<p>We listed every capture of idea.usaid.gov in the Wayback Machine, chose the newest successful capture of each report and of each distinct version of each data response, and copied them. Copies cut off at exactly 1 MiB, or PDFs without an end marker, were replaced with another capture of the same file. The code is at <a href="https://github.com/internetarchivecanada/usaid-dashboards">github.com/internetarchivecanada/usaid-dashboards</a>. Last built {{ built }}.</p>
+</div>
+{% endblock %}
