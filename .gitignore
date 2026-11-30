@@ -2,3 +2,7 @@ src/
 __pycache__/
 data/
 logs/
+# per-service files on the studio (each service folder is a checkout of this repo)
+caddy
+launchd.plist
+run.sh
