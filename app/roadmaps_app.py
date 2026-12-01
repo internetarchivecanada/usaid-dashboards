@@ -42,6 +42,20 @@ def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")
 
 
+# Country pages whose PDFs roadmaps.usaid.gov named differently (country slug -> name in the PDF file name).
+PDF_NAME = {
+    "burma-myanmar": "burma", "china-p-r-c": "china", "cote-d-ivoire": "cote_divoire", "gambia": "gambia_the",
+    "guinea-bissau": "guineabissau", "korea-democratic-republic": "korea_north",
+    "micronesia-federated-states": "micronesia_federated_states_of", "st-lucia": "saint_lucia",
+    "st-vincent-and-grenadines": "saint_vincent_and_the_grenadines", "timor-leste": "timorleste",
+    "west-bank-gaza": "west_bank_and_gaza",
+}
+
+
+def pdf_name(slug):
+    return PDF_NAME.get(slug, slug.replace("-", "_"))
+
+
 def countries():
     """id -> (slug, name) for countries that have scores or PDFs."""
     out = {}
@@ -136,7 +150,7 @@ def country(slug):
     sc = {r["year"]: r for r in db().execute("select * from scores where country_id=?", (c["id"],))}
     if year not in sc and sc:
         year = max(sc)
-    pslug = slug.replace("-", "_")
+    pslug = pdf_name(slug)
     pdfs = db().execute("select * from q where kind='pdf' and status='done' and (country=? or country=?) order by fy desc, lang",
                         (pslug, slug)).fetchall()
     by_fy = {}
@@ -164,12 +178,14 @@ def metrics():
 
 @app.route("/roadmaps")
 def roadmaps():
-    rows = db().execute("select q.*, c.name, c.slug from q left join countries c on replace(c.slug,'-','_')=q.country "
-                        "where kind='pdf' and status='done' order by fy desc, coalesce(c.name, q.country), lang").fetchall()
+    rows = db().execute("select * from q where kind='pdf' and status='done' order by fy desc, lang").fetchall()
+    who = {pdf_name(c["slug"]): (c["name"], c["slug"]) for c in db().execute("select slug, name from countries")}
     by_fy = {}
     for r in rows:
         if r["fy"]:
-            by_fy.setdefault(r["fy"], {}).setdefault((r["name"] or r["country"].replace("_", " ").title(), r["slug"]), []).append(r)
+            key = who.get(r["country"], (r["country"].replace("_", " ").title(), None))
+            by_fy.setdefault(r["fy"], {}).setdefault(key, []).append(r)
+    by_fy = {fy: dict(sorted(d.items(), key=lambda kv: kv[0][0])) for fy, d in by_fy.items()}
     guides = [r for r in rows if not r["fy"]]
     return render_template("rm_roadmaps.html", by_fy=by_fy, guides=guides)
 
