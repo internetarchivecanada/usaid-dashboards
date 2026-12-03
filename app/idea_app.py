@@ -1,12 +1,15 @@
 """USAID IDEA (International Data and Economic Analysis), rebuilt: the indicator catalogue, country facts, the country
 data that was saved, and IDEA's reports. Flask + SQLite (idea.db from tools/idea.py). Served under a path prefix."""
 import os, re, sqlite3, threading
-from flask import Flask, render_template, request, abort, send_file
+from flask import Flask, render_template, request, abort, send_file, jsonify, url_for
+from markupsafe import Markup
+import rebuilt_strip  # the shared "USAID, Rebuilt" bar; owned by the usaid-rebuilt repo, do not edit the copy here
 
 DATA = os.environ.get("IDEA_DATA", "/Volumes/8tb-ext/data/usaid-idea")
 DB = os.path.join(DATA, "idea.db")
 WB = "https://web.archive.org/web/"
 app = Flask(__name__, template_folder="templates")
+app.jinja_env.globals.update(rebuilt_css=Markup(rebuilt_strip.css_tag()), rebuilt_strip=Markup(rebuilt_strip.html("usaid-idea")))
 
 
 class Prefix:
@@ -189,6 +192,45 @@ def about():
          "with_values": db().execute("select count(distinct country_id) from cvalues").fetchone()[0],
          "versions": db().execute("select min(ts), max(ts) from domains").fetchone()}
     return render_template("id_about.html", n=n, built=built[0] if built else "")
+
+
+# ------------------------------------------------------------------ search across all USAID rebuilds
+def found(q, total, results, more, capped=False):
+    """What the search across all rebuilds (/usaid-rebuilt/search/) asks each one for: how many matches (capped: the
+    count stopped there, the real number is higher) and the first few."""
+    r = jsonify(q=q, total=total, capped=capped, more=more, results=results)
+    r.headers["Cache-Control"] = "public, max-age=600"
+    r.headers["X-Robots-Tag"] = "noindex"
+    return r
+
+
+STOP = {"and", "the", "for", "from", "with", "usaid"}
+
+
+def any_word(q, col="name"):
+    """SQL for "the column holds any word of the query" (country and sector names), and its arguments."""
+    ws = [w for w in re.findall(r"[\w'-]+", q.lower(), re.U) if len(w) >= 3 and w not in STOP][:6]
+    like = ["%" + w.replace("%", "").replace("_", "") + "%" for w in ws]
+    return "(" + " or ".join([f"{col} like ?"] * len(like)) + ")" if like else "0", like
+
+
+@app.route("/search.json")
+def search_json():
+    q = (request.args.get("q") or "").strip()[:200]
+    w, a = any_word(q)
+    res = [dict(title=r["name"], url=url_for("country", a3=ckey(r)), note="Country · facts and saved indicator values")
+           for r in db().execute(f"select * from countries where {w} order by name", a)]
+    # Reports and indicators: every word of the query has to be in the title or name.
+    ws = [x for x in re.findall(r"[\w'-]+", q, re.U) if len(x) >= 2][:6]
+    like = ["%" + x.replace("%", "").replace("_", "") + "%" for x in ws]
+    if like:
+        res += [dict(title=fmt_title(r["title"]) or r["path"], url=url_for("file", p=r["path"][1:]), note="Report or file · " + (r["grp"] or ""))
+                for r in db().execute("select path, title, grp from docs where " + " and ".join(["title like ?"] * len(like))
+                                      + " order by title limit 200", like)]
+        res += [dict(title=r["name"], url=url_for("indicator", sid=r["id"]), note="Indicator · " + (r["source"] or "definition and source"))
+                for r in db().execute("select id, name, min(source) source from series where " + " and ".join(["name like ?"] * len(like))
+                                      + " group by id order by name limit 2000", like)]
+    return found(q, len(res), res[:5], url_for("home"))
 
 
 @app.errorhandler(404)

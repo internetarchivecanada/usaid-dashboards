@@ -40,7 +40,8 @@ table.t td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nu
 dl.f{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:15px;max-width:800px}dl.f dt{font-weight:700}dl.f dd{margin:0}
 footer{border-top:1px solid var(--rule);padding:16px 0 32px;font-size:13px;color:var(--mut)}
 @media (max-width:700px){header nav a{margin:0 14px 0 0}table.t{font-size:13px}}
-</style></head><body>
+</style>{{ rebuilt_css }}</head><body>
+{{ rebuilt_strip }}
 <div class="notice">A rebuild of USAID's IDEA site from <a href="https://web.archive.org/web/2025/https://idea.usaid.gov/">Wayback Machine captures</a>, by Wayback Machine Labs at the Internet Archive. Not a USAID website.</div>
 <header><div class="wrap"><a class="name" href="{{ url_for('home') }}"><b>IDEA</b>, Rebuilt<small>International Data and Economic Analysis, idea.usaid.gov</small></a>
 <nav><a href="{{ url_for('indicators') }}">Indicators</a><a href="{{ url_for('countries') }}">Countries</a><a href="{{ url_for('reports') }}">Reports</a><a href="{{ url_for('about') }}">About</a></nav></div></header>

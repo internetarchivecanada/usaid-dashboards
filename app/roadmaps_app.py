@@ -2,13 +2,15 @@
 Flask + SQLite (rm.db from tools/roadmaps.py). Served under a path prefix (X-Forwarded-Prefix)."""
 import os, re, sqlite3, threading
 from markupsafe import Markup, escape
-from flask import Flask, render_template, request, abort, send_file, url_for
+from flask import Flask, render_template, request, abort, send_file, url_for, jsonify
+import rebuilt_strip  # the shared "USAID, Rebuilt" bar; owned by the usaid-rebuilt repo, do not edit the copy here
 
 DATA = os.environ.get("RM_DATA", "/Volumes/8tb-ext/data/usaid-roadmaps")
 DB = os.path.join(DATA, "rm.db")
 WB = "https://web.archive.org/web/"
 LANGS = {"en_us": "English", "es_es": "Español", "fr_fr": "Français", "pt_pt": "Português", "ar_sa": "العربية", "ru_ru": "Русский"}
 app = Flask(__name__)
+app.jinja_env.globals.update(rebuilt_css=Markup(rebuilt_strip.css_tag()), rebuilt_strip=Markup(rebuilt_strip.html("usaid-roadmaps")))
 
 
 class Prefix:
@@ -213,6 +215,37 @@ def about():
     rels = db().execute("select * from releases order by year").fetchall()
     n_pdf = db().execute("select count(*) from q where kind='pdf' and status='done'").fetchone()[0]
     return render_template("rm_about.html", rels=rels, n_pdf=n_pdf)
+
+
+# ------------------------------------------------------------------ search across all USAID rebuilds
+def found(q, total, results, more, capped=False):
+    """What the search across all rebuilds (/usaid-rebuilt/search/) asks each one for: how many matches (capped: the
+    count stopped there, the real number is higher) and the first few."""
+    r = jsonify(q=q, total=total, capped=capped, more=more, results=results)
+    r.headers["Cache-Control"] = "public, max-age=600"
+    r.headers["X-Robots-Tag"] = "noindex"
+    return r
+
+
+STOP = {"and", "the", "for", "from", "with", "usaid"}
+
+
+def any_word(q, col="name"):
+    """SQL for "the column holds any word of the query" (country and sector names), and its arguments."""
+    ws = [w for w in re.findall(r"[\w'-]+", q.lower(), re.U) if len(w) >= 3 and w not in STOP][:6]
+    like = ["%" + w.replace("%", "").replace("_", "") + "%" for w in ws]
+    return "(" + " or ".join([f"{col} like ?"] * len(like)) + ")" if like else "0", like
+
+
+@app.route("/search.json")
+def search_json():
+    q = (request.args.get("q") or "").strip()[:200]
+    w, a = any_word(q)
+    res = [dict(title=r["name"], url=url_for("country", slug=r["slug"]), note="Country · commitment and capacity scores, roadmap PDFs")
+           for r in db().execute(f"select slug, name from countries where {w} order by name", a)]
+    res += [dict(title=r["name"], url=url_for("metrics"), note="Indicator behind the scores")
+            for r in db().execute(f"select distinct name from metrics where {w} order by name", a)]
+    return found(q, len(res), res[:5], url_for("home"))
 
 
 @app.errorhandler(404)
